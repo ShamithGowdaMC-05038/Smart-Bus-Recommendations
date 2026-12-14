@@ -18,8 +18,11 @@ import type {
   UserRole,
 } from '../types/transit';
 
+import { handleStaticFallback } from './staticFallback';
+
 // Auth bearer token is kept strictly in memory (never written to localStorage/sessionStorage).
 let authToken: string | null = null;
+let staticModeDetected = false;
 
 export function setApiAuthToken(token: string | null): void {
   authToken = token;
@@ -39,6 +42,10 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  if (staticModeDetected) {
+    return handleStaticFallback<T>(path, options);
+  }
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(options.headers as Record<string, string> | undefined),
@@ -48,10 +55,23 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     headers.Authorization = `Bearer ${authToken}`;
   }
 
-  const response = await fetch(path, {
-    ...options,
-    headers,
-  });
+  let response: Response;
+  try {
+    response = await fetch(path, {
+      ...options,
+      headers,
+    });
+  } catch {
+    staticModeDetected = true;
+    return handleStaticFallback<T>(path, options);
+  }
+
+  const contentType = response.headers.get('content-type') ?? '';
+  // Static hosts like GitHub Pages return HTML 404 pages for /api/* routes.
+  if (!contentType.includes('application/json')) {
+    staticModeDetected = true;
+    return handleStaticFallback<T>(path, options);
+  }
 
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {

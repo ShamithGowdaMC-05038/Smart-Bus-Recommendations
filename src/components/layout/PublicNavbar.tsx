@@ -1,8 +1,10 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
 export function PublicNavbar() {
   const { user } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const dashboardHref =
     user?.role === 'admin'
@@ -10,6 +12,17 @@ export function PublicNavbar() {
       : user?.role === 'driver'
       ? '/driver/dashboard'
       : '/passenger/dashboard';
+
+  const scrollToSection = (sectionId: string) => {
+    if (location.pathname !== '/') {
+      navigate('/');
+      setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+      }, 80);
+      return;
+    }
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
@@ -25,24 +38,27 @@ export function PublicNavbar() {
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
         >
-          <a
-            href="/#capabilities"
-            className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+          <button
+            type="button"
+            onClick={() => scrollToSection('capabilities')}
+            className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Capabilities
-          </a>
-          <a
-            href="/#corridors"
-            className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToSection('corridors')}
+            className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Corridors
-          </a>
-          <a
-            href="/#roles"
-            className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToSection('roles')}
+            className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Workspaces
-          </a>
+          </button>
           <Link
             to="/login"
             className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"

@@ -15,9 +15,11 @@ import { PublicNavbar } from '../../components/layout/PublicNavbar';
 import { DemoDataNotice } from '../../components/ui/DemoDataNotice';
 import { api } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
+import heroTransitImg from '../../assets/images/hero_bangalore_transit_1797256095384.jpg';
+import transitShelterImg from '../../assets/images/mobility_transit_shelter_1797256096698.jpg';
 
-const HERO_IMAGE = '/src/assets/images/hero_bangalore_transit_1797256095384.jpg';
-const SHELTER_IMAGE = '/src/assets/images/mobility_transit_shelter_1797256096698.jpg';
+const HERO_IMAGE = heroTransitImg;
+const SHELTER_IMAGE = transitShelterImg;
 
 export function LandingPage() {
   const { startDemoSession } = useAuth();

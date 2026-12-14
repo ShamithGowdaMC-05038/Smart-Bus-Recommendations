@@ -3,22 +3,23 @@ import mongoose from 'mongoose';
 export type StorageMode = 'mongodb' | 'demo-memory';
 
 let activeStorageMode: StorageMode = 'demo-memory';
-let connectionDetail = 'Running with local demonstration dataset (configure MONGODB_URI for MongoDB Atlas persistence).';
+let connectionDetail =
+  'Running with local demonstration dataset (set MONGODB_URI in Settings > Secrets for MongoDB Atlas persistence).';
 
 export async function connectDatabase(): Promise<{ mode: StorageMode; detail: string }> {
-  const uri = process.env.MONGODB_URI?.trim();
+  const rawUri = (process.env.MONGODB_URI || process.env.MONGO_URI || '').trim();
 
-  if (!uri) {
+  if (!rawUri || rawUri.includes('<db_username>') || rawUri.includes('<db_password>')) {
     activeStorageMode = 'demo-memory';
     connectionDetail =
-      'MONGODB_URI not configured. Operating in demonstration memory mode with realistic sample BMTC data.';
+      'MONGODB_URI not configured yet. Operating in demonstration memory mode with realistic sample BMTC data.';
     console.log(`[NammaBus DB] ${connectionDetail}`);
     return { mode: activeStorageMode, detail: connectionDetail };
   }
 
   try {
     mongoose.set('strictQuery', true);
-    await mongoose.connect(uri, {
+    await mongoose.connect(rawUri, {
       serverSelectionTimeoutMS: 5000,
     });
     activeStorageMode = 'mongodb';
