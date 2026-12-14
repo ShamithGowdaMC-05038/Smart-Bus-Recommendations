@@ -20,9 +20,15 @@ import type {
 
 import { handleStaticFallback } from './staticFallback';
 
+// Optional external Express backend URL (e.g., when frontend is on GitHub Pages and API is on Render/Railway).
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
+
 // Auth bearer token is kept strictly in memory (never written to localStorage/sessionStorage).
 let authToken: string | null = null;
-let staticModeDetected = false;
+let staticModeDetected =
+  !API_BASE_URL &&
+  typeof window !== 'undefined' &&
+  window.location.hostname.endsWith('.github.io');
 
 export function setApiAuthToken(token: string | null): void {
   authToken = token;
@@ -55,9 +61,11 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     headers.Authorization = `Bearer ${authToken}`;
   }
 
+  const targetUrl = API_BASE_URL ? `${API_BASE_URL}${path}` : path;
+
   let response: Response;
   try {
-    response = await fetch(path, {
+    response = await fetch(targetUrl, {
       ...options,
       headers,
     });
