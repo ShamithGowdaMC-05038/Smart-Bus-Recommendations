@@ -1,0 +1,6 @@
+{
+  "name": "NammaBus",
+  "description": "Smart public transport intelligence platform for Bangalore BMTC commuters, drivers, and transit administrators with simulated live tracking, crowd intelligence, smart recommendations, and Gemini AI insights.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
